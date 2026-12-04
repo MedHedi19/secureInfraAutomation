@@ -1,0 +1,6 @@
+---
+- name: Apply baseline system configuration to all servers
+  hosts: all_servers
+  become: true
+  roles:
+    - common

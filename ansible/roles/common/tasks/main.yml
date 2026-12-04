@@ -1,0 +1,65 @@
+---
+- name: Update apt cache and upgrade installed packages
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    upgrade: safe
+
+- name: Install baseline administrative and logging packages
+  ansible.builtin.apt:
+    name: "{{ common_packages }}"
+    state: present
+
+- name: Set system timezone file
+  ansible.builtin.copy:
+    content: "{{ system_timezone }}\n"
+    dest: /etc/timezone
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Link /etc/localtime to configured timezone
+  ansible.builtin.file:
+    src: "/usr/share/zoneinfo/{{ system_timezone }}"
+    dest: /etc/localtime
+    state: link
+    force: true
+
+- name: Enforce secure permissions on core identity files
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    owner: root
+    group: "{{ item.group }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { path: /etc/passwd, group: root, mode: "0644" }
+    - { path: /etc/group, group: root, mode: "0644" }
+    - { path: /etc/shadow, group: shadow, mode: "0640" }
+    - { path: /etc/gshadow, group: shadow, mode: "0640" }
+
+- name: Configure security warning banner for SSH connections
+  ansible.builtin.copy:
+    content: |
+      *******************************************************************
+      Authorized access only. All activity on this system is logged.
+      Unauthorized access or misuse is strictly prohibited.
+      *******************************************************************
+    dest: /etc/issue.net
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Disable kernel log module in rsyslog inside containers
+  ansible.builtin.lineinfile:
+    path: /etc/rsyslog.conf
+    regexp: '^module\(load="imklog"'
+    line: '#module(load="imklog") # Disabled for container compatibility'
+    state: present
+  notify: Restart rsyslog
+  when: ansible_virtualization_type | default('') in ['docker', 'container', 'podman']
+
+- name: Ensure rsyslog service is running
+  ansible.builtin.service:
+    name: rsyslog
+    state: started
+    enabled: true

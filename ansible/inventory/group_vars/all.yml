@@ -1,0 +1,35 @@
+---
+# Automation & SSH defaults
+automation_user: devops
+ssh_port: 22
+ssh_allowed_users:
+  - "{{ automation_user }}"
+
+# System baseline
+system_timezone: "UTC"
+common_packages:
+  - ca-certificates
+  - curl
+  - gnupg
+  - iproute2
+  - logrotate
+  - netcat-openbsd
+  - rsyslog
+  - tzdata
+
+# Network topology (must match terraform/variables.tf)
+infra_network_subnet: "172.28.10.0/24"
+app_ip: "172.28.10.10"
+db_ip: "172.28.10.20"
+
+# Application (Nginx) configuration
+nginx_http_port: 80
+app_web_root: "/var/www/app"
+app_server_name: "app01.internal"
+
+# Database (PostgreSQL) configuration
+# Override db_password at runtime via APP_DB_PASSWORD env var, --extra-vars, or Ansible Vault.
+db_port: 5432
+db_name: "company_app"
+db_user: "app_service"
+db_password: "{{ lookup('env', 'APP_DB_PASSWORD') | default('ChangeMe_LocalDevOnly!', true) }}"

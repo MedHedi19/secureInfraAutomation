@@ -1,0 +1,6 @@
+---
+- name: Apply OpenSSH server and automation user hardening
+  hosts: all_servers
+  become: true
+  roles:
+    - ssh_hardening

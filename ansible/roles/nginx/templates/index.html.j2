@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Infrastructure Automation - app01</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      margin: 0;
+      padding: 2rem;
+    }
+    .card {
+      max-width: 680px;
+      margin: 2rem auto;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 1.75rem;
+    }
+    h1 { color: #38bdf8; margin-top: 0; }
+    code {
+      background: #0f172a;
+      padding: 0.15rem 0.4rem;
+      border-radius: 4px;
+      color: #a7f3d0;
+    }
+    li { margin: 0.5rem 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Secure Infrastructure Automation</h1>
+    <p>Provisioned with <strong>Terraform</strong> and hardened with <strong>Ansible</strong>.</p>
+    <ul>
+      <li>Application Node: <code>{{ inventory_hostname }}</code> (<code>{{ app_ip }}</code>)</li>
+      <li>Database Target: <code>db01</code> (<code>{{ db_ip }}:{{ db_port }}</code>, internal network only)</li>
+      <li>Web Server: <code>Nginx</code> (<code>server_tokens off</code>)</li>
+      <li>SSH Hardening: Key-only auth, <code>PermitRootLogin no</code></li>
+    </ul>
+    <p>Health endpoint: <a href="/health" style="color:#38bdf8;">/health</a></p>
+  </div>
+</body>
+</html>

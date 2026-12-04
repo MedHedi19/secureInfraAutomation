@@ -1,0 +1,15 @@
+---
+- name: Provision and harden full infrastructure
+  import_playbook: common.yml
+
+- name: Apply SSH security hardening
+  import_playbook: ssh-hardening.yml
+
+- name: Configure firewall and document host/container boundary
+  import_playbook: firewall.yml
+
+- name: Configure database server (db01)
+  import_playbook: database.yml
+
+- name: Configure application server (app01)
+  import_playbook: application.yml

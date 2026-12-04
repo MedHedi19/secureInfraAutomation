@@ -1,0 +1,67 @@
+---
+- name: Install PostgreSQL server and Python psycopg2 driver
+  ansible.builtin.apt:
+    name:
+      - postgresql
+      - postgresql-contrib
+      - python3-psycopg2
+    state: present
+
+- name: Detect installed PostgreSQL major version
+  ansible.builtin.shell: "ls -1 /etc/postgresql | sort -V | tail -n 1"
+  register: pg_version_cmd
+  changed_when: false
+
+- name: Set PostgreSQL version fact
+  ansible.builtin.set_fact:
+    pg_version: "{{ pg_version_cmd.stdout | trim }}"
+
+- name: Ensure PostgreSQL service is running and enabled
+  ansible.builtin.service:
+    name: postgresql
+    state: started
+    enabled: true
+
+- name: Configure PostgreSQL listen_addresses for internal network and localhost
+  ansible.builtin.lineinfile:
+    path: "/etc/postgresql/{{ pg_version }}/main/postgresql.conf"
+    regexp: "^#?listen_addresses\\s*="
+    line: "listen_addresses = '{{ db_ip }},127.0.0.1'"
+    state: present
+  notify: Restart postgresql
+
+- name: Configure PostgreSQL port
+  ansible.builtin.lineinfile:
+    path: "/etc/postgresql/{{ pg_version }}/main/postgresql.conf"
+    regexp: "^#?port\\s*="
+    line: "port = {{ db_port }}"
+    state: present
+  notify: Restart postgresql
+
+- name: Restrict remote PostgreSQL access strictly to app01 via scram-sha-256
+  ansible.builtin.lineinfile:
+    path: "/etc/postgresql/{{ pg_version }}/main/pg_hba.conf"
+    regexp: "^host\\s+{{ db_name }}\\s+{{ db_user }}\\s+"
+    line: "host    {{ db_name }}    {{ db_user }}    {{ app_ip }}/32    scram-sha-256"
+    state: present
+  notify: Restart postgresql
+
+- name: Flush handlers so PostgreSQL listens on internal IP before provisioning roles
+  ansible.builtin.meta: flush_handlers
+
+- name: Create dedicated non-superuser PostgreSQL application role
+  community.postgresql.postgresql_user:
+    name: "{{ db_user }}"
+    password: "{{ db_password }}"
+    role_attr_flags: NOSUPERUSER,NOCREATEDB,NOCREATEROLE
+    state: present
+  become_user: postgres
+  no_log: true
+
+- name: Create application database owned by dedicated role
+  community.postgresql.postgresql_db:
+    name: "{{ db_name }}"
+    owner: "{{ db_user }}"
+    encoding: UTF-8
+    state: present
+  become_user: postgres

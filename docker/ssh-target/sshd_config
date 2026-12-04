@@ -1,0 +1,38 @@
+# Hardened OpenSSH Server Configuration for Containerized Targets
+Port 22
+AddressFamily inet
+Protocol 2
+
+# Authentication hardening
+PermitRootLogin no
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+PasswordAuthentication no
+PermitEmptyPasswords no
+KbdInteractiveAuthentication no
+ChallengeResponseAuthentication no
+UsePAM yes
+
+# Restrict SSH access to the dedicated automation user
+AllowUsers devops
+
+# Limit exposure and enforce clean session timeouts
+MaxAuthTries 3
+MaxSessions 5
+LoginGraceTime 30
+ClientAliveInterval 300
+ClientAliveCountMax 2
+
+# Disable unnecessary forwarding and legacy features
+X11Forwarding no
+AllowTcpForwarding no
+AllowAgentForwarding no
+PermitTunnel no
+PrintMotd no
+
+# Logging
+SyslogFacility AUTH
+LogLevel VERBOSE
+
+# Subsystem for Ansible/SFTP file transfers
+Subsystem sftp /usr/lib/openssh/sftp-server

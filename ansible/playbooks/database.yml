@@ -1,0 +1,6 @@
+---
+- name: Configure PostgreSQL database server on db01
+  hosts: db_servers
+  become: true
+  roles:
+    - postgresql

@@ -1,0 +1,33 @@
+# Terraform state & local files
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/crash.log
+terraform/crash.*.log
+terraform/*.tfvars
+!terraform/terraform.tfvars.example
+terraform/.terraform.tfstate.lock.info
+
+# SSH keys & secrets (never commit private keys or generated keys)
+keys/
+*.pem
+*.key
+id_ed25519*
+id_rsa*
+authorized_keys
+*vault_pass*
+
+# Ansible temporary & retry files
+*.retry
+ansible/.ansible/
+__pycache__/
+*.pyc
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/

@@ -1,0 +1,373 @@
+# Secure Infrastructure Automation – Full Project Implementation
+
+Act as a Senior DevOps Engineer, Infrastructure Automation Engineer, and Linux Security Specialist.
+
+I want to build a realistic, intermediate-level DevOps and Cloud Security project for my GitHub portfolio.
+
+Your job is to help me implement the project step by step, directly in the current Cursor workspace.
+
+IMPORTANT: Do not just explain what to do. Inspect the workspace, create the actual files, write the code, validate it, and guide me through executing each phase.
+
+---
+
+# 1. PROJECT OVERVIEW
+
+Project name: Secure Infrastructure Automation
+
+Objective:
+
+Build and manage a small company's infrastructure using Infrastructure as Code (IaC) and Configuration Management.
+
+The project must demonstrate:
+
+- Infrastructure provisioning using Terraform.
+- Server configuration using Ansible.
+- Linux system administration.
+- SSH security hardening.
+- Firewall configuration.
+- Network isolation.
+- Basic monitoring and logging.
+- Infrastructure reproducibility.
+- Professional GitHub documentation.
+
+This must be a working project, not just a theoretical demonstration.
+
+# 2. ENVIRONMENT
+
+My environment:
+
+- Host OS: Windows 11.
+- Linux environment: Ubuntu through WSL.
+- Hypervisor: Docker Desktop initially.
+- Virtualization: Local Docker containers.
+- Server OS: Ubuntu Server-based containers.
+- Terraform: Local infrastructure provisioning.
+- Ansible: Remote server configuration.
+- Git/GitHub: Version control.
+
+Do not introduce paid cloud services.
+
+Use Docker Desktop with WSL integration.
+
+IMPORTANT ARCHITECTURAL DECISION:
+
+Use Terraform's Docker provider to provision Docker containers and networks.
+
+Do not claim that Terraform is provisioning full virtual machines. The initial implementation uses Linux containers as lightweight server environments.
+
+Use SSH-enabled Ubuntu containers so Ansible can connect through SSH.
+
+Verify the Docker provider's actual capabilities and compatibility before implementing.
+
+# 3. TARGET INFRASTRUCTURE
+
+Build the following infrastructure:
+
+## Application Server – app01
+
+Responsibilities:
+
+- Ubuntu-based container.
+- SSH access.
+- Docker installation or Docker CLI only if technically appropriate.
+- Nginx installation.
+- Host a simple sample application.
+- Dedicated non-root administrative user.
+- SSH hardening.
+- Firewall configuration where supported.
+
+## Database Server – db01
+
+Responsibilities:
+
+- Ubuntu-based container.
+- SSH access.
+- PostgreSQL installation.
+- Database restricted to internal network communication.
+- Dedicated database user.
+- No unnecessary exposed ports.
+- SSH hardening.
+
+## Network
+
+Create an isolated Docker network.
+
+Requirements:
+
+- Application server and database server can communicate internally.
+- Database should not be publicly exposed.
+- SSH access should only be available through intended management access.
+- Document the IP addressing and port requirements.
+
+Avoid unnecessary network complexity.
+
+# 4. TERRAFORM IMPLEMENTATION
+
+Terraform must create and manage the infrastructure.
+
+Create:
+
+terraform/
+├── versions.tf
+├── providers.tf
+├── main.tf
+├── variables.tf
+├── outputs.tf
+└── README.md
+
+Requirements:
+
+- Configure the Docker provider.
+- Define the Docker network.
+- Create both server containers.
+- Configure environment variables and required volumes.
+- Use variables for configurable values.
+- Use outputs to display useful infrastructure information.
+- Use explicit resource dependencies where needed.
+- Pin provider versions.
+- Use terraform fmt.
+- Use terraform validate.
+- Explain terraform init, plan, apply and destroy.
+
+Make sure Terraform state is not committed to GitHub.
+
+Do not hardcode credentials or private keys.
+
+# 5. DOCKER SERVER IMAGES
+
+Create a custom SSH-enabled Ubuntu image.
+
+Structure:
+
+docker/
+└── ssh-target/
+    ├── Dockerfile
+    ├── entrypoint.sh
+    └── sshd_config
+
+Requirements:
+
+- Install OpenSSH server.
+- Create a non-root automation user.
+- Configure SSH public-key authentication.
+- Disable root SSH login.
+- Disable password authentication after verifying key access.
+- Keep containers running correctly.
+- Avoid running the SSH daemon as the only foreground process if it causes lifecycle issues.
+
+Use a secure and reproducible approach.
+
+Document the image build process.
+
+# 6. ANSIBLE IMPLEMENTATION
+
+Ansible must configure both servers through SSH.
+
+Structure:
+
+ansible/
+├── ansible.cfg
+├── inventory/
+│   ├── hosts.ini
+│   └── group_vars/
+│       └── all.yml
+├── playbooks/
+│   ├── site.yml
+│   ├── common.yml
+│   ├── ssh-hardening.yml
+│   ├── firewall.yml
+│   ├── application.yml
+│   └── database.yml
+└── roles/
+    ├── common/
+    ├── ssh_hardening/
+    ├── firewall/
+    ├── nginx/
+    └── postgresql/
+
+Requirements:
+
+- Configure SSH inventory.
+- Use SSH keys.
+- Configure privilege escalation using become.
+- Organize configuration into reusable roles.
+- Use variables rather than hardcoded settings.
+- Make playbooks idempotent.
+- Use handlers to restart services only when necessary.
+- Separate application and database configuration.
+- Verify connectivity using ansible ping.
+- Test using ansible-playbook --check where possible.
+
+# 7. SECURITY HARDENING
+
+Implement realistic Linux security controls.
+
+SSH:
+- Disable root login.
+- Disable password authentication after validating key authentication.
+- Restrict allowed users.
+- Use modern SSH configuration.
+
+Users:
+- Create a dedicated automation account.
+- Avoid unnecessary administrative privileges.
+- Configure sudo carefully.
+
+System:
+- Update packages.
+- Remove unnecessary services where appropriate.
+- Apply secure file permissions.
+- Configure time synchronization if appropriate.
+
+Firewall:
+- Restrict unnecessary incoming traffic.
+- Allow required SSH access.
+- Allow only necessary application communication.
+- Restrict database access to the application network.
+
+IMPORTANT:
+
+Docker networking and host firewall rules can interact differently from ordinary Linux firewall rules.
+
+Do not blindly install UFW inside containers and claim it protects Docker-published ports.
+
+Explain which controls operate inside the container and which must be enforced on the Docker host.
+
+# 8. VALIDATION AND TESTING
+
+Create tests to verify:
+
+- Terraform successfully creates the infrastructure.
+- Both containers are running.
+- Both servers are reachable through SSH.
+- Ansible can connect to both servers.
+- Nginx is running.
+- PostgreSQL is running.
+- The application server can reach the database.
+- Unauthorized external database access is prevented.
+- SSH root login is disabled.
+- Ansible playbooks are idempotent.
+
+Include commands and expected results in the documentation.
+
+# 9. GITHUB DOCUMENTATION
+
+Create a professional README.md.
+
+It must contain:
+
+1. Project overview.
+2. Objectives.
+3. Technologies used.
+4. Architecture diagram using Mermaid.
+5. Infrastructure description.
+6. Repository structure.
+7. Prerequisites.
+8. Installation instructions.
+9. Deployment instructions.
+10. Ansible execution instructions.
+11. Security measures.
+12. Testing and validation.
+13. Troubleshooting.
+14. Cleanup instructions.
+15. Future improvements.
+
+Use professional but natural technical writing.
+
+Do not claim that features are implemented before they have been tested.
+
+Also create:
+
+- docs/architecture.md
+- docs/security.md
+- docs/deployment.md
+- .gitignore
+
+# 10. IMPLEMENTATION WORKFLOW
+
+Follow these phases strictly:
+
+PHASE 1 – Environment inspection
+- Inspect the current workspace.
+- Check whether Docker Desktop and WSL integration are available.
+- Check Terraform and Ansible versions.
+- Identify missing dependencies.
+- Report the environment before making changes.
+
+PHASE 2 – Project initialization
+- Create the directory structure.
+- Create the Docker SSH image.
+- Build and test the image.
+- Verify SSH access.
+
+PHASE 3 – Terraform
+- Configure the Docker provider.
+- Create the network.
+- Create app01 and db01.
+- Run terraform init.
+- Run terraform validate.
+- Run terraform plan.
+- Deploy only after reviewing the plan.
+
+PHASE 4 – Ansible
+- Configure the inventory.
+- Test SSH connectivity.
+- Create reusable roles.
+- Configure both servers.
+- Apply security hardening.
+- Validate all services.
+
+PHASE 5 – Security testing
+- Test SSH restrictions.
+- Test network isolation.
+- Test database accessibility.
+- Verify permissions.
+- Test Ansible idempotency.
+
+PHASE 6 – GitHub preparation
+- Complete the documentation.
+- Generate the architecture diagram.
+- Prepare screenshots and test evidence.
+- Verify that no credentials, private keys, or Terraform state are committed.
+- Prepare the repository for publication.
+
+---
+
+# 11. IMPORTANT DEVELOPMENT RULES
+
+Follow these rules throughout the project:
+
+1. Work directly in the current workspace.
+2. Inspect existing files before modifying anything.
+3. Do not overwrite existing work without checking.
+4. Do not generate the entire project in one uncontrolled operation.
+5. Implement one phase at a time.
+6. Explain the purpose of each important file.
+7. Explain the commands before asking me to execute them.
+8. Do not invent successful test results.
+9. Run validation commands whenever possible.
+10. Fix errors before moving to the next phase.
+11. Use secure defaults.
+12. Avoid unnecessary complexity.
+13. Do not expose secrets in code or logs.
+14. Use official and maintained Terraform providers and Ansible modules.
+15. If a technical limitation appears, explain it and propose a working alternative.
+
+For every phase, provide:
+
+- What we are implementing.
+- Why it is needed.
+- Files created or modified.
+- Commands to execute.
+- Expected output.
+- How to verify success.
+
+If a command requires my interaction or approval, stop and wait.
+
+# FINAL OBJECTIVE
+
+At the end, I should have a fully working, documented and reproducible infrastructure automation project that I can confidently demonstrate during a DevOps, Cloud or Cybersecurity technical interview.
+
+Start with PHASE 1 only.
+
+Inspect my environment and report your findings. Do not start implementing the infrastructure until the environment has been verified.

@@ -1,0 +1,6 @@
+---
+- name: Configure firewall policy and validate container network boundary
+  hosts: all_servers
+  become: true
+  roles:
+    - firewall

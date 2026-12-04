@@ -1,0 +1,39 @@
+# Managed by Ansible (role: ssh_hardening)
+Port {{ ssh_port }}
+AddressFamily inet
+Protocol 2
+
+# Authentication hardening
+PermitRootLogin no
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+PasswordAuthentication no
+PermitEmptyPasswords no
+KbdInteractiveAuthentication no
+ChallengeResponseAuthentication no
+UsePAM yes
+
+# Restrict SSH access to authorized automation accounts
+AllowUsers {{ ssh_allowed_users | join(' ') }}
+
+# Brute-force & session hardening
+MaxAuthTries 3
+MaxSessions 5
+LoginGraceTime 30
+ClientAliveInterval 300
+ClientAliveCountMax 2
+
+# Disable unnecessary forwarding and legacy options
+X11Forwarding no
+AllowTcpForwarding no
+AllowAgentForwarding no
+PermitTunnel no
+PrintMotd no
+Banner /etc/issue.net
+
+# Audit logging
+SyslogFacility AUTH
+LogLevel VERBOSE
+
+# Subsystem for Ansible/SFTP transfers
+Subsystem sftp /usr/lib/openssh/sftp-server

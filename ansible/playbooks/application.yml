@@ -1,0 +1,6 @@
+---
+- name: Configure Nginx application server on app01
+  hosts: app_servers
+  become: true
+  roles:
+    - nginx

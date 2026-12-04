@@ -1,0 +1,57 @@
+---
+- name: Install UFW firewall package
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+
+- name: Check whether container has kernel netfilter (NET_ADMIN) capability
+  ansible.builtin.command: iptables -L -n
+  register: netfilter_probe
+  changed_when: false
+  failed_when: false
+
+- name: Apply UFW rules when netfilter capability is available
+  when: netfilter_probe.rc == 0
+  block:
+    - name: Allow SSH traffic on management port
+      community.general.ufw:
+        rule: allow
+        port: "{{ ssh_port | string }}"
+        proto: tcp
+
+    - name: Allow HTTP traffic on application servers
+      community.general.ufw:
+        rule: allow
+        port: "{{ nginx_http_port | string }}"
+        proto: tcp
+      when: "'app_servers' in group_names"
+
+    - name: Allow PostgreSQL traffic strictly from application server IP
+      community.general.ufw:
+        rule: allow
+        from_ip: "{{ app_ip }}"
+        port: "{{ db_port | string }}"
+        proto: tcp
+      when: "'db_servers' in group_names"
+
+    - name: Enable UFW with default deny incoming policy
+      community.general.ufw:
+        state: enabled
+        policy: deny
+        direction: incoming
+
+- name: Ensure /etc/security directory exists
+  ansible.builtin.file:
+    path: /etc/security
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Document container vs Docker host firewall boundary
+  ansible.builtin.template:
+    src: firewall-boundary.txt.j2
+    dest: /etc/security/firewall-boundary.txt
+    owner: root
+    group: root
+    mode: "0644"
